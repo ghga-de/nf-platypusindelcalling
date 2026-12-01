@@ -245,7 +245,7 @@ Specify the path to a specific config file (this is a core Nextflow command). Se
 
 ## Pipeline test (nf-test)
 
-`tests/main.nf.test` runs the pipeline on the test BAMs in `testdata/` with two samples: `test` (tumor + control) and `test2` (tumor only). It checks the main outputs (the somatic indels, the standardised VCFs without whitespace in INFO and with the region annotations, the screenshots file) and compares the stable outputs with a snapshot (`tests/main.nf.test.snap`):
+`tests/main.nf.test` runs the pipeline on the test BAMs in `tests/testdata/` with two samples: `test` (tumor + control) and `test2` (tumor only). It checks the main outputs (the somatic indels, the standardised VCFs without whitespace in INFO and with the region annotations, the screenshots file) and compares the stable outputs with a snapshot (`tests/main.nf.test.snap`):
 
 - the names of all published files of each sample
 - the md5 of the variant lines of every published VCF (headers are left out, they contain dates and paths)

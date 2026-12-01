@@ -10,12 +10,12 @@ class TestOutputs {
 
     /**
      * Samplesheet for the test BAMs, with absolute paths (nf-test runs from its own directory).
-     * Same samples as testdata/samplesheet_test.csv: test (tumor + control), test2 (tumor only).
+     * Same samples as tests/testdata/samplesheet_test.csv: test (tumor + control), test2 (tumor only).
      */
     static String samplesheet(String outputDir, String baseDir) {
         def sheet = new File("${outputDir}/samplesheet.csv")
         sheet.parentFile.mkdirs()
-        def bam = { String s -> "${baseDir}/testdata/WES_LL_${s}_1_test.bam" }
+        def bam = { String s -> "${baseDir}/tests/testdata/WES_LL_${s}_1_test.bam" }
         sheet.text = "sample,tumorsample,controlsample,tumor,tumor_index,control,control_index\n" +
                      "test,tumor,blood,${bam('T')},${bam('T')}.bai,${bam('N')},${bam('N')}.bai\n" +
                      "test2,metastasis,,${bam('T')},${bam('T')}.bai,,\n"

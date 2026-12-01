@@ -8,12 +8,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### `Added`
 
 - nf-test pipeline test (`tests/main.nf.test`) on the test BAMs (`test`: tumor + control, `test2`: tumor only) with snapshots of the stable outputs (published files, variants of every VCF), one for CI and one for the DKFZ cluster; CI runs it instead of a plain `nextflow run` [#62](https://github.com/ghga-de/nf-platypusindelcalling/issues/62)
+- MultiQC report shows the indel QC values (`<sample>.indel.json`) as a table and bcftools stats per sample of the raw Platypus calls and of the final somatic indels (standardised VCF); the bcftools stats files are named after the VCF files and are now in `<sample>/bcftools_stats/` (was `<sample>/<sample>.bcftools_stats.txt`) [#63](https://github.com/ghga-de/nf-platypusindelcalling/issues/63)
 
 ### `Fixed`
 
 - Whitespace in INFO values of the standardised VCF is replaced with `_` (e.g. `EXONICCL=frameshift_deletion`, `nonsynonymous_SNV`), so GATK/htsjdk can read it [#56](https://github.com/ghga-de/nf-platypusindelcalling/issues/56)
 - Region annotations are kept in the standardised VCF: `MAPABILITY` (`MAP`), `REPEAT_MASKER` (`RMSK`), `DAC_BLACKLIST` (`DACBL`), `DUKE_EXCLUDED` (`DUKE`), `HISEQDEPTH` (`HSDEPTH`), `REGION_CONFIDENCE` (`REGCONF`) [#58](https://github.com/ghga-de/nf-platypusindelcalling/issues/58)
 - `check_variants_size.sh` (VISUALIZE): the temp directory is created in the task work directory (the container's `TMPDIR` can be read-only on the cluster), and the "No functional variants" warning is written to the output file instead of stdout [#57](https://github.com/ghga-de/nf-platypusindelcalling/issues/57)
+- MultiQC input: the TiNDA (`SAMPLE_SWAP`) log replaced the collected logs with the software versions (`ch_logs = ch_versions.mix(...)`) [#63](https://github.com/ghga-de/nf-platypusindelcalling/issues/63)
+
+### `Changed`
+
+- Test inputs moved from `testdata/` to `tests/testdata/`; the default input of `dkfz_cluster_hg38`, `test_igenomes_38` and `test_refgenie_38` no longer has the file name twice (`samplesheet_test_38.csv/samplesheet_test_38.csv`) [#63](https://github.com/ghga-de/nf-platypusindelcalling/issues/63)
 
 ## v2.0.5
 

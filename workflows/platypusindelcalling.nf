@@ -198,6 +198,7 @@ include { GETCHROMSIZES         } from '../modules/local/getchromsizes.nf'
 //
 include { MULTIQC                     } from '../modules/nf-core/modules/multiqc/main'
 include { CUSTOM_DUMPSOFTWAREVERSIONS } from '../modules/nf-core/modules/custom/dumpsoftwareversions/main'
+include { BCFTOOLS_STATS              } from '../modules/nf-core/modules/bcftools/stats/main'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -212,6 +213,10 @@ workflow PLATYPUSINDELCALLING {
     ch_versions = Channel.empty()
     //To gather all logs for MultiQC
     ch_logs = Channel.empty()
+    // For the MultiQC report: bcftools stats and indel QC values
+    ch_stats     = Channel.empty()
+    ch_qc_json   = Channel.empty()
+    ch_final_vcf = Channel.empty()
     // To gather vcfs to be converted standard VCF 4.2 format
     ch_stdvcf = Channel.empty()
 
@@ -255,6 +260,7 @@ workflow PLATYPUSINDELCALLING {
         ref
     )
     ch_logs         = ch_logs.mix(INDEL_CALLING.out.log_ch)
+    ch_stats        = ch_stats.mix(INDEL_CALLING.out.stats)
     ch_versions     = ch_versions.mix(INDEL_CALLING.out.versions)
 
     // Prepare an input channel of vcf with sample names 
@@ -302,6 +308,7 @@ workflow PLATYPUSINDELCALLING {
             )
             ch_versions = ch_versions.mix(FILTER_VCF.out.versions)
             ch_stdvcf = ch_stdvcf.mix(FILTER_VCF.out.convert_snvs)
+            ch_qc_json = FILTER_VCF.out.qc_json
         }
         else{
             println "Skipping indel vcf filtering"
@@ -328,7 +335,7 @@ workflow PLATYPUSINDELCALLING {
             chr_prefix
             )
         ch_versions = ch_versions.mix(SAMPLE_SWAP.out.versions)    
-        ch_logs     = ch_versions.mix(SAMPLE_SWAP.out.log)
+        ch_logs     = ch_logs.mix(SAMPLE_SWAP.out.log.map{ log -> [[:], log] })
         ch_stdvcf   = ch_stdvcf.mix(SAMPLE_SWAP.out.vcf) 
     }
     else{
@@ -348,6 +355,26 @@ workflow PLATYPUSINDELCALLING {
             ref
         )
         ch_versions = ch_versions.mix(OUTPUT_STANDARD_VCF.out.versions)
+
+        // final output: the standardised VCF of the somatic indels
+        // (OUTPUT_STANDARD_VCF converts all of ch_stdvcf: filtered, somatic, functional, ncRNA, germline, TiNDA)
+        ch_final_vcf = OUTPUT_STANDARD_VCF.out.vcf
+            .filter{ meta, vcf -> vcf.name.contains('_somatic_indels_conf_') }
+    }
+
+    if (!params.skip_multiqc){
+        //
+        // MODULE: BCFTOOLS_STATS (nf-core), for the MultiQC report
+        //
+        // final somatic indels (standardised VCF); the raw Platypus VCF is done in INDEL_CALLING
+        BCFTOOLS_STATS(
+            ch_final_vcf,
+            [],
+            [],
+            []
+        )
+        ch_versions = ch_versions.mix(BCFTOOLS_STATS.out.versions)
+        ch_stats    = ch_stats.mix(BCFTOOLS_STATS.out.stats)
     }
 
 
@@ -373,6 +400,14 @@ workflow PLATYPUSINDELCALLING {
         ch_multiqc_files = ch_multiqc_files.mix(ch_workflow_summary.collectFile(name: 'workflow_summary_mqc.yaml'))
         ch_multiqc_files = ch_multiqc_files.mix(CUSTOM_DUMPSOFTWAREVERSIONS.out.mqc_yml.collect())
         ch_multiqc_files = ch_multiqc_files.mix(ch_logs.collect{it[1]}.ifEmpty({[]}))
+        ch_multiqc_files = ch_multiqc_files.mix(ch_stats.map{ meta, stats -> stats })
+
+        // indel QC values (<sample>.indel.json from INDEL_JSON) as one table, one row per sample
+        ch_multiqc_files = ch_multiqc_files.mix(
+            ch_qc_json
+                .map{ meta, json -> WorkflowPlatypusindelcalling.qcValuesRow(meta.id, json) }
+                .collectFile(name: 'indel_qc_mqc.tsv', seed: WorkflowPlatypusindelcalling.qcValuesHeader(), newLine: true, sort: true)
+        )
 
         MULTIQC (
             ch_multiqc_files.collect()
