@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Added`
 
-- nf-test pipeline test (`tests/main.nf.test`) on the test BAMs (`test`: tumor + control, `test2`: tumor only) with snapshots of the stable outputs (published files, variants of every VCF), one for CI and one for the DKFZ cluster; CI runs it instead of a plain `nextflow run` [#62](https://github.com/ghga-de/nf-platypusindelcalling/issues/62)
+- nf-test pipeline test (`tests/main.nf.test`) on the test BAMs (`test`: tumor + control, `test2`: tumor only) with output checks and a snapshot of the raw Platypus calls, created on the DKFZ cluster (ANNOVAR) and compared on GitHub Actions (VEP, `--ci`); CI runs it instead of a plain `nextflow run` [#62](https://github.com/ghga-de/nf-platypusindelcalling/issues/62)
 - MultiQC report shows the indel QC values (`<sample>.indel.json`) as a table and bcftools stats per sample of the raw Platypus calls and of the final somatic indels (standardised VCF); the bcftools stats files are named after the VCF files and are now in `<sample>/bcftools_stats/` (was `<sample>/<sample>.bcftools_stats.txt`) [#63](https://github.com/ghga-de/nf-platypusindelcalling/issues/63)
 
 ### `Fixed`

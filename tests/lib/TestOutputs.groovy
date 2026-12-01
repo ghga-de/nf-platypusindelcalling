@@ -1,4 +1,3 @@
-import java.security.MessageDigest
 import java.util.zip.GZIPInputStream
 
 /**
@@ -7,6 +6,13 @@ import java.util.zip.GZIPInputStream
 class TestOutputs {
 
     static final List<String> SAMPLES = ['test', 'test2']
+
+    /**
+     * Published files whose presence depends on the annotation (ANNOVAR on the cluster, VEP on
+     * GitHub Actions): they are only written when there are functional/somatic variants.
+     * They are left out of the snapshot; the ones that must always exist are checked in checkOutputs().
+     */
+    static final List<String> ANNOTATION_DEPENDENT_DIRS = ['standard_vcf/', 'screenshots/', 'bcftools_stats/']
 
     /**
      * Samplesheet for the test BAMs, with absolute paths (nf-test runs from its own directory).
@@ -28,29 +34,31 @@ class TestOutputs {
         return stream.withReader { it.readLines() }
     }
 
-    /**
-     * md5 of the data lines only: VCF headers contain dates, versions and paths
-     * that change between runs and machines, the variants do not.
-     */
-    static String bodyMd5(File f) {
-        def md = MessageDigest.getInstance('MD5')
-        lines(f).findAll { !it.startsWith('#') }.each { md.update((it + '\n').getBytes('UTF-8')) }
-        return md.digest().encodeHex().toString()
+    /** All published files of a sample, relative to its results directory. */
+    static List<String> publishedFiles(File res) {
+        def files = []
+        res.eachFileRecurse(groovy.io.FileType.FILES) { files << res.toPath().relativize(it.toPath()).toString() }
+        return files.sort()
     }
 
-    /** Checks that do not depend on the annotation tool (regression checks for #56, #57, #58). */
+    /** Checks that run in both environments (regression checks for #56, #57, #58). */
     static void checkOutputs(String outputDir) {
         SAMPLES.each { id ->
             def res = "${outputDir}/results/${id}"
             assert new File(res).isDirectory() : "no results for sample ${id}"
 
-            // somatic indels are extracted
-            def somatic = new File(res).listFiles()?.findAll { it.name ==~ /indel_${id}_somatic_indels_conf_\d+_to_10\.vcf/ } ?: []
-            assert somatic.size() == 1 : "no somatic indel file for ${id} in ${res}"
+            // files that must exist whatever the annotation
+            ["indel_${id}.raw.vcf.gz",
+             "indel_${id}.confidence.vcf.gz",
+             "indel_${id}_somatic_indels_conf_8_to_10.vcf",
+             "standard_vcf/indel_${id}.std.sorted.vcf.gz",
+             "standard_vcf/indel_${id}_noFiltered.std.sorted.vcf.gz",
+             "bcftools_stats/indel_${id}.bcftools_stats.txt"].each { f ->
+                assert new File("${res}/${f}").exists() : "missing ${res}/${f}"
+            }
 
             // standardised VCF
             def std_vcfs = new File("${res}/standard_vcf").listFiles()?.findAll { it.name.endsWith('.vcf.gz') } ?: []
-            assert std_vcfs.size() > 0 : "no standardised VCF in ${res}/standard_vcf"
             def headers = [] as Set
             std_vcfs.each { f ->
                 def std_lines = lines(f)
@@ -72,18 +80,21 @@ class TestOutputs {
     }
 
     /**
-     * Stable outputs for the snapshot, per sample:
-     *  - names of all published files (plots, logs and tables are only listed: they contain dates/random layout)
-     *  - md5 of the variant lines of every published VCF
+     * Snapshot content, per sample, independent of the annotation tool:
+     *  - names of the published files (without ANNOTATION_DEPENDENT_DIRS)
+     *  - raw Platypus calls (indel_<sample>.raw.vcf.gz) as CHROM:POS:REF>ALT, sorted
      */
     static Map stableOutputs(String outputDir) {
         SAMPLES.collectEntries { id ->
             def res = new File("${outputDir}/results/${id}")
-            def files = []
-            res.eachFileRecurse(groovy.io.FileType.FILES) { files << res.toPath().relativize(it.toPath()).toString() }
-            def vcf_md5 = [:]
-            files.findAll { it.endsWith('.vcf') || it.endsWith('.vcf.gz') }.sort().each { vcf_md5[it] = bodyMd5(new File(res, it)) }
-            [ (id): [ files: files.sort(), vcf_variant_md5: vcf_md5 ] ]
+            def files = publishedFiles(res).findAll { f -> !ANNOTATION_DEPENDENT_DIRS.any { f.startsWith(it) } }
+            def raw = new File(res, "indel_${id}.raw.vcf.gz")
+            assert raw.exists() : "no raw calls ${raw}"
+            def calls = lines(raw).findAll { !it.startsWith('#') }.collect { l ->
+                def f = l.split('\t')
+                "${f[0]}:${f[1]}:${f[3]}>${f[4]}".toString()
+            }.sort()
+            [ (id): [ files: files, raw_calls: [ count: calls.size(), calls: calls ] ] ]
         }
     }
 }
