@@ -85,5 +85,6 @@ workflow FILTER_VCF {
 
     emit:
     convert_snvs
+    qc_json  = INDEL_JSON.out.json   // channel: [val(meta), indel.json], for the MultiQC report
     versions
 }
