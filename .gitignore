@@ -24,3 +24,4 @@ bin/vcfparser.pyc
 singularity/*
 results_vep/
 assets/samplesheet_v*
+*.patch
