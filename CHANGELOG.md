@@ -5,6 +5,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## v2.0.6dev
 
+### `Added`
+
+- nf-test pipeline test (`tests/main.nf.test`) on the test BAMs (`test`: tumor + control, `test2`: tumor only) with snapshots of the stable outputs (published files, variants of every VCF), one for CI and one for the DKFZ cluster; CI runs it instead of a plain `nextflow run` [#62](https://github.com/ghga-de/nf-platypusindelcalling/issues/62)
+
 ### `Fixed`
 
 - Whitespace in INFO values of the standardised VCF is replaced with `_` (e.g. `EXONICCL=frameshift_deletion`, `nonsynonymous_SNV`), so GATK/htsjdk can read it [#56](https://github.com/ghga-de/nf-platypusindelcalling/issues/56)

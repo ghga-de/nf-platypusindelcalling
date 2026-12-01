@@ -243,6 +243,22 @@ You can also supply a run name to resume a specific run: `-resume [run-name]`. U
 
 Specify the path to a specific config file (this is a core Nextflow command). See the [nf-core website documentation](https://nf-co.re/usage/configuration) for more information.
 
+## Pipeline test (nf-test)
+
+`tests/main.nf.test` runs the pipeline on the test BAMs in `testdata/` with two samples: `test` (tumor + control) and `test2` (tumor only). It checks the main outputs (the somatic indels, the standardised VCFs without whitespace in INFO and with the region annotations, the screenshots file) and compares the stable outputs with a snapshot (`tests/main.nf.test.snap`):
+
+- the names of all published files of each sample
+- the md5 of the variant lines of every published VCF (headers are left out, they contain dates and paths)
+
+The annotation sources differ between GitHub Actions (VEP, small test annotation files) and the DKFZ cluster (ANNOVAR, full DKFZ annotation files), so there is one test, and one snapshot, per environment:
+
+```bash
+nf-test test --tag ci --profile test,docker                       # GitHub Actions
+nf-test test --tag dkfz --profile dkfz_cluster_hg38,singularity   # DKFZ cluster
+```
+
+The first run creates the snapshot; commit `tests/main.nf.test.snap`. Later runs fail if a stable output changes. After an intended change, update the snapshot with `--update-snapshot` and commit it with the change. The CI snapshot is uploaded as the `nf-test-snapshot` artifact of each GitHub Actions run.
+
 ## Custom configuration
 
 ### Resource requests

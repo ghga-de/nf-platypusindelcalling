@@ -1,0 +1,78 @@
+{
+    "test BAMs - DKFZ cluster (dkfz_cluster_hg38, ANNOVAR)": {
+        "content": [
+            {
+                "test": {
+                    "files": [
+                        "indel_test.confidence.vcf.gz",
+                        "indel_test.confidence.vcf.gz.tbi",
+                        "indel_test.log",
+                        "indel_test.raw.vcf.gz",
+                        "indel_test.raw.vcf.gz.tbi",
+                        "indel_test.vcf.gz.linesCorrupt",
+                        "indel_test_germline_functional_indels_conf_8_to_10.vcf",
+                        "indel_test_somatic_functional_indels_conf_8_to_10.vcf",
+                        "indel_test_somatic_indels_conf_8_to_10.vcf",
+                        "indel_test_somatic_ncRNA_indels_conf_8_to_10.vcf",
+                        "smvs_test.checkSampleSwap_TiN.log",
+                        "smvs_test.swap.json",
+                        "smvs_test.tinda.vcf",
+                        "snvs_test.GTfiltered_gnomAD.Germline.Rare.Rescue.png",
+                        "snvs_test.GTfiltered_gnomAD.Germline.Rare.Rescue.txt",
+                        "standard_vcf/indel_test.std.sorted.vcf.gz",
+                        "standard_vcf/indel_test_noFiltered.std.sorted.vcf.gz",
+                        "standard_vcf/smvs_test.tinda.std.sorted.vcf.gz",
+                        "test.bcftools_stats.txt"
+                    ],
+                    "vcf_variant_md5": {
+                        "indel_test.confidence.vcf.gz": "d36158dcb5315964cacfb5d5619bdbbe",
+                        "indel_test.raw.vcf.gz": "f68d17eca0b8418d88a375ceaf35efc3",
+                        "indel_test_germline_functional_indels_conf_8_to_10.vcf": "d41d8cd98f00b204e9800998ecf8427e",
+                        "indel_test_somatic_functional_indels_conf_8_to_10.vcf": "d41d8cd98f00b204e9800998ecf8427e",
+                        "indel_test_somatic_indels_conf_8_to_10.vcf": "d41d8cd98f00b204e9800998ecf8427e",
+                        "indel_test_somatic_ncRNA_indels_conf_8_to_10.vcf": "d41d8cd98f00b204e9800998ecf8427e",
+                        "smvs_test.tinda.vcf": "445aef174b2d0a5c489ad620fefbbaf8",
+                        "standard_vcf/indel_test.std.sorted.vcf.gz": "a8c1d1badbe3c5e677d61b4595114fa0",
+                        "standard_vcf/indel_test_noFiltered.std.sorted.vcf.gz": "a8c1d1badbe3c5e677d61b4595114fa0",
+                        "standard_vcf/smvs_test.tinda.std.sorted.vcf.gz": "6892fe3965ce62dee2b070cffe79e650"
+                    }
+                },
+                "test2": {
+                    "files": [
+                        "indel_test2.confidence.vcf.gz",
+                        "indel_test2.confidence.vcf.gz.tbi",
+                        "indel_test2.log",
+                        "indel_test2.raw.vcf.gz",
+                        "indel_test2.raw.vcf.gz.tbi",
+                        "indel_test2.vcf.gz.linesCorrupt",
+                        "indel_test2_germline_functional_indels_conf_8_to_10.vcf",
+                        "indel_test2_somatic_functional_indels_conf_8_to_10.vcf",
+                        "indel_test2_somatic_indels_conf_8_to_10.vcf",
+                        "indel_test2_somatic_ncRNA_indels_conf_8_to_10.vcf",
+                        "smvs_empty.checkSampleSwap_TiN.log",
+                        "standard_vcf/indel_test2.std.sorted.vcf.gz",
+                        "standard_vcf/indel_test2_germline_functional_indels_conf_8_to_10.std.sorted.vcf.gz",
+                        "standard_vcf/indel_test2_noFiltered.std.sorted.vcf.gz",
+                        "test2.bcftools_stats.txt"
+                    ],
+                    "vcf_variant_md5": {
+                        "indel_test2.confidence.vcf.gz": "ed5a50395328005d79dd6309f5b583f9",
+                        "indel_test2.raw.vcf.gz": "c55b8e592deac0d9d56c3287ed94c506",
+                        "indel_test2_germline_functional_indels_conf_8_to_10.vcf": "1a3e68154c833c21e2069f350c97817c",
+                        "indel_test2_somatic_functional_indels_conf_8_to_10.vcf": "d41d8cd98f00b204e9800998ecf8427e",
+                        "indel_test2_somatic_indels_conf_8_to_10.vcf": "d41d8cd98f00b204e9800998ecf8427e",
+                        "indel_test2_somatic_ncRNA_indels_conf_8_to_10.vcf": "d41d8cd98f00b204e9800998ecf8427e",
+                        "standard_vcf/indel_test2.std.sorted.vcf.gz": "9c142fdedbb4a59faf8b6e18e8c77819",
+                        "standard_vcf/indel_test2_germline_functional_indels_conf_8_to_10.std.sorted.vcf.gz": "55552a20fe0ab6ca851c7292f4faba67",
+                        "standard_vcf/indel_test2_noFiltered.std.sorted.vcf.gz": "9c142fdedbb4a59faf8b6e18e8c77819"
+                    }
+                }
+            }
+        ],
+        "timestamp": "2026-12-01T14:09:42.531111769",
+        "meta": {
+            "nf-test": "0.9.4",
+            "nextflow": "25.10.4"
+        }
+    }
+}
