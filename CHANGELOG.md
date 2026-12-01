@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Fixed`
 
+- Whitespace in INFO values of the standardised VCF is replaced with `_` (e.g. `EXONICCL=frameshift_deletion`, `nonsynonymous_SNV`), so GATK/htsjdk can read it [#56](https://github.com/ghga-de/nf-platypusindelcalling/issues/56)
+
 ## v2.0.5
 
 ### `Fixed`
