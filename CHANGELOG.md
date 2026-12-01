@@ -17,6 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `check_variants_size.sh` (VISUALIZE): the temp directory is created in the task work directory (the container's `TMPDIR` can be read-only on the cluster), and the "No functional variants" warning is written to the output file instead of stdout [#57](https://github.com/ghga-de/nf-platypusindelcalling/issues/57)
 - MultiQC input: the TiNDA (`SAMPLE_SWAP`) log replaced the collected logs with the software versions (`ch_logs = ch_versions.mix(...)`) [#63](https://github.com/ghga-de/nf-platypusindelcalling/issues/63)
 
+### `Changed`
+
+- Test inputs moved from `testdata/` to `tests/testdata/`; the default input of `dkfz_cluster_hg38`, `test_igenomes_38` and `test_refgenie_38` no longer has the file name twice (`samplesheet_test_38.csv/samplesheet_test_38.csv`) [#63](https://github.com/ghga-de/nf-platypusindelcalling/issues/63)
+
 ## v2.0.5
 
 ### `Fixed`

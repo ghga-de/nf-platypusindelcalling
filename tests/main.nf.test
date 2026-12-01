@@ -1,6 +1,6 @@
 nextflow_pipeline {
 
-    name "Pipeline test with the test BAMs (testdata/)"
+    name "Pipeline test with the test BAMs (tests/testdata/)"
     script "../main.nf"
     tag "pipeline"
 
