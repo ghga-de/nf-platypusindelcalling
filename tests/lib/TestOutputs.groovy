@@ -14,6 +14,9 @@ class TestOutputs {
      */
     static final List<String> ANNOTATION_DEPENDENT_DIRS = ['standard_vcf/', 'screenshots/', 'bcftools_stats/']
 
+    /** Outputs of the annotation tool itself: VEP (GitHub Actions) publishes these, ANNOVAR (cluster) does not. */
+    static final String ANNOTATION_TOOL_FILES = /.*\.vep\.vcf\.gz(\.tbi)?|.*\.summary\.html/
+
     /**
      * Samplesheet for the test BAMs, with absolute paths (nf-test runs from its own directory).
      * Same samples as tests/testdata/samplesheet_test.csv: test (tumor + control), test2 (tumor only).
@@ -87,7 +90,7 @@ class TestOutputs {
     static Map stableOutputs(String outputDir) {
         SAMPLES.collectEntries { id ->
             def res = new File("${outputDir}/results/${id}")
-            def files = publishedFiles(res).findAll { f -> !ANNOTATION_DEPENDENT_DIRS.any { f.startsWith(it) } }
+            def files = publishedFiles(res).findAll { f -> !ANNOTATION_DEPENDENT_DIRS.any { f.startsWith(it) } && !(f ==~ ANNOTATION_TOOL_FILES) }
             def raw = new File(res, "indel_${id}.raw.vcf.gz")
             assert raw.exists() : "no raw calls ${raw}"
             def calls = lines(raw).findAll { !it.startsWith('#') }.collect { l ->
