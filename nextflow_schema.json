@@ -439,6 +439,37 @@
           "fa_icon": "fas fa-filter",
           "description": "Minimum confidence score for filtration"
         },
+        "support_min_alt": {
+          "type": "integer",
+          "default": 8,
+          "fa_icon": "fas fa-filter",
+          "description": "Support filter (_pass output), rule A: minimum tumour alt reads (FORMAT/NV)",
+          "help_text": "The additional output indel_<id>_somatic_indels_pass.vcf keeps a somatic indel if (A) confidence >= min_confidence_score, tumour alt reads >= support_min_alt and tumour VAF >= support_min_vaf, or (B) confidence from rescue_min_confidence to min_confidence_score - 1, tumour alt reads >= rescue_min_alt and tumour VAF >= rescue_min_vaf. Its calls have FILTER=PASS; a Platypus filter is moved to INFO/PLATYPUS_FILTER. The conf_*_to_10 outputs are not changed."
+        },
+        "support_min_vaf": {
+          "type": "number",
+          "default": 0.1,
+          "fa_icon": "fas fa-filter",
+          "description": "Support filter (_pass output), rule A: minimum tumour VAF (NV/NR)"
+        },
+        "rescue_min_confidence": {
+          "type": "integer",
+          "default": 4,
+          "fa_icon": "fas fa-filter",
+          "description": "Support filter (_pass output), rule B: lowest confidence score that can be rescued"
+        },
+        "rescue_min_alt": {
+          "type": "integer",
+          "default": 15,
+          "fa_icon": "fas fa-filter",
+          "description": "Support filter (_pass output), rule B: minimum tumour alt reads"
+        },
+        "rescue_min_vaf": {
+          "type": "number",
+          "default": 0.2,
+          "fa_icon": "fas fa-filter",
+          "description": "Support filter (_pass output), rule B: minimum tumour VAF"
+        },
         "crit_exac_maxmaf": {
           "type": "number",
           "default": "",

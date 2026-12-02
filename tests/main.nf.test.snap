@@ -13,6 +13,7 @@
                         "indel_test_germline_functional_indels_conf_8_to_10.vcf",
                         "indel_test_somatic_functional_indels_conf_8_to_10.vcf",
                         "indel_test_somatic_indels_conf_8_to_10.vcf",
+                        "indel_test_somatic_indels_pass.vcf",
                         "indel_test_somatic_ncRNA_indels_conf_8_to_10.vcf",
                         "smvs_test.checkSampleSwap_TiN.log",
                         "smvs_test.swap.json",
@@ -245,6 +246,7 @@
                         "indel_test2_germline_functional_indels_conf_8_to_10.vcf",
                         "indel_test2_somatic_functional_indels_conf_8_to_10.vcf",
                         "indel_test2_somatic_indels_conf_8_to_10.vcf",
+                        "indel_test2_somatic_indels_pass.vcf",
                         "indel_test2_somatic_ncRNA_indels_conf_8_to_10.vcf",
                         "smvs_empty.checkSampleSwap_TiN.log"
                     ],

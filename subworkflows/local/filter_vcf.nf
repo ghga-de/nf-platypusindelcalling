@@ -56,11 +56,17 @@ workflow FILTER_VCF {
         .filter{meta, germline_functional -> WorkflowCommons.getNumLinesInFile(germline_functional) > 1}
         .set{germline_funct_ch}
 
+    // somatic indels kept by the support filter (_pass), in addition to the conf_*_to_10 files
+    INDEL_EXTRACTION.out.somatic_pass
+        .filter{meta, somatic_pass -> WorkflowCommons.getNumLinesInFile(somatic_pass) > 1}
+        .set{somatic_pass_ch}
+
     FILTER_BY_CRIT.out.vcf.map{ it -> tuple( it[0], it[1] )}
                 .mix(functional_vars)
                 .mix(somatic_indel_ch)
                 .mix(somatic_ncrna_ch)
                 .mix(germline_funct_ch)
+                .mix(somatic_pass_ch)
                 .set{convert_snvs}               
     //
     // MODULE: VISUALIZE

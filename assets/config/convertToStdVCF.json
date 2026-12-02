@@ -861,6 +861,11 @@
       "number": "1",
       "type": "String",
       "description": "Indicates that the variant is common in the gnomAD or local controls."
+    },
+    "PLATYPUS_FILTER": {
+      "number": ".",
+      "type": "String",
+      "description": "Original Platypus FILTER of a call in the _pass output (support filter); FILTER is set to PASS"
     }
   }
 }
