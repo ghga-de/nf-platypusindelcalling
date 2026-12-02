@@ -245,19 +245,19 @@ Specify the path to a specific config file (this is a core Nextflow command). Se
 
 ## Pipeline test (nf-test)
 
-`tests/main.nf.test` runs the pipeline on the test BAMs in `tests/testdata/` with two samples: `test` (tumor + control) and `test2` (tumor only). It checks the main outputs (the somatic indels, the standardised VCFs without whitespace in INFO and with the region annotations, the screenshots file) and compares the stable outputs with a snapshot (`tests/main.nf.test.snap`):
+`tests/main.nf.test` runs the pipeline on the test BAMs in `tests/testdata/` with two samples: `test` (tumor + control) and `test2` (tumor only). It checks the main outputs with assertions (files that must always exist, the standardised VCFs without whitespace in INFO and with the region annotations, the screenshots file) and compares with the snapshot `tests/main.nf.test.snap`:
 
-- the names of all published files of each sample
-- the md5 of the variant lines of every published VCF (headers are left out, they contain dates and paths)
+- the names of the published files of each sample (without `standard_vcf/`, `screenshots/` and `bcftools_stats/`, whose files depend on the annotation)
+- the raw Platypus calls (CHROM, POS, REF, ALT of `indel_<sample>.raw.vcf.gz`)
 
-The annotation sources differ between GitHub Actions (VEP, small test annotation files) and the DKFZ cluster (ANNOVAR, full DKFZ annotation files), so there is one test, and one snapshot, per environment:
+The snapshot is created on the DKFZ cluster (ANNOVAR) and compared on GitHub Actions (VEP). Both runs use the same reference (iGenomes GRCh38) and settings, set in the test; only the annotation differs, and the snapshot holds nothing that depends on it:
 
 ```bash
-nf-test test --tag ci --profile test,docker                       # GitHub Actions
-nf-test test --tag dkfz --profile dkfz_cluster_hg38,singularity   # DKFZ cluster
+nf-test test --profile dkfz_cluster_hg38,singularity --update-snapshot   # DKFZ cluster: create the snapshot
+nf-test test --profile test,docker --ci                                  # GitHub Actions: compare, never write
 ```
 
-The first run creates the snapshot; commit `tests/main.nf.test.snap`. Later runs fail if a stable output changes. After an intended change, update the snapshot with `--update-snapshot` and commit it with the change. The CI snapshot is uploaded as the `nf-test-snapshot` artifact of each GitHub Actions run.
+Check the snapshot and commit it. After an intended change, create it again on the cluster with `--update-snapshot` and commit it with the change. With `--ci`, the GitHub Actions test fails if the snapshot is missing or differs.
 
 ## Custom configuration
 

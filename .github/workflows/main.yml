@@ -59,13 +59,4 @@ jobs:
           if [[ $NXF_VER = '' ]]; then sleep 1200; fi
       - name: BASIC Run the pipeline test (tests/main.nf.test) with docker
         run: |
-          nf-test test --tag ci --profile test,docker --verbose
-      # Without a committed CI snapshot, the run above creates one: download it from the
-      # run's artifacts and commit it as tests/main.nf.test.snap
-      - name: Upload snapshot
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: nf-test-snapshot
-          path: tests/main.nf.test.snap
-          if-no-files-found: ignore
+          nf-test test --profile test,docker --ci --verbose
