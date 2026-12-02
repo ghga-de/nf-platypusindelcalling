@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Changed`
 
+- CI: editorconfig-checker v3.0.3 is installed from its release page instead of npm, which downloaded it through the GitHub API and failed when the rate limit was reached
 - Test inputs moved from `testdata/` to `tests/testdata/`; the default input of `dkfz_cluster_hg38`, `test_igenomes_38` and `test_refgenie_38` no longer has the file name twice (`samplesheet_test_38.csv/samplesheet_test_38.csv`) [#63](https://github.com/ghga-de/nf-platypusindelcalling/issues/63)
 
 ## v2.0.5

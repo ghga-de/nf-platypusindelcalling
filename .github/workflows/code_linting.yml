@@ -38,8 +38,12 @@ jobs:
 
       - uses: actions/setup-node@v2
 
+      # Pinned binary from the release page: "npm install -g editorconfig-checker" downloads it
+      # through the GitHub API at run time, which fails when the API rate limit is reached
       - name: Install editorconfig-checker
-        run: npm install -g editorconfig-checker
+        run: |
+          curl -sSL https://github.com/editorconfig-checker/editorconfig-checker/releases/download/v3.0.3/ec-linux-amd64.tar.gz | tar xz
+          sudo mv bin/ec-linux-amd64 /usr/local/bin/editorconfig-checker
 
       - name: Run ECLint check
         run: editorconfig-checker
