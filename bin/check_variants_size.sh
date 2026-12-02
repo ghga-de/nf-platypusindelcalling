@@ -56,11 +56,12 @@ do
 done
 
 functional_var_count=`cat ${somatic_functional_indel_vcf} | tail -n +2 | wc -l | cut -f1 -d " "`
-export TEMP=$(mktemp -d)
+# Temp dir in the task work dir: TMPDIR in the container can be read-only on the cluster (#57)
+TEMP=$(mktemp -d -p "$PWD" tmp.XXXXXX) || { echo "ERROR: could not create a temp directory in $PWD" >&2; exit 1; }
+export TEMP
 export TMPDIR=$TEMP
 if [[ $functional_var_count -eq 0 ]]; then
-    printf "WARNING: No functional variants present in ${somatic_functional_indel_vcf}\n"
-        > "$combined_screen_shots"
+    printf "WARNING: No functional variants present in ${somatic_functional_indel_vcf}\n" > "$combined_screen_shots"
 
 elif [[ $functional_var_count -le $MAX_VARIANT_SCREENSHOTS ]]; then
 

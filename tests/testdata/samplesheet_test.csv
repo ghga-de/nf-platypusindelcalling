@@ -1,0 +1,3 @@
+sample,tumorsample,controlsample,tumor,tumor_index,control,control_index
+test,tumor,blood,tests/testdata/WES_LL_T_1_test.bam,tests/testdata/WES_LL_T_1_test.bam.bai,tests/testdata/WES_LL_N_1_test.bam,tests/testdata/WES_LL_N_1_test.bam.bai
+test2,metastasis,,tests/testdata/WES_LL_T_1_test.bam,tests/testdata/WES_LL_T_1_test.bam.bai,,

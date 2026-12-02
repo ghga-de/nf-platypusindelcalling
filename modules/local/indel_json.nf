@@ -13,7 +13,7 @@ process INDEL_JSON {
     tuple val(meta), path(vcf)
 
     output:
-    path('*.indel.json') , emit: json
+    tuple val(meta), path('*.indel.json') , emit: json
     path('versions.yml') , emit: versions
 
     when:
