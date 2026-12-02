@@ -54,6 +54,7 @@ class TestOutputs {
             ["indel_${id}.raw.vcf.gz",
              "indel_${id}.confidence.vcf.gz",
              "indel_${id}_somatic_indels_conf_8_to_10.vcf",
+             "indel_${id}_somatic_indels_pass.vcf",
              "standard_vcf/indel_${id}.std.sorted.vcf.gz",
              "standard_vcf/indel_${id}_noFiltered.std.sorted.vcf.gz",
              "bcftools_stats/indel_${id}.bcftools_stats.txt"].each { f ->

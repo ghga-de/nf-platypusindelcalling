@@ -15,6 +15,7 @@ process INDEL_EXTRACTION {
     tuple val(meta), path('indel_*_somatic_indels_conf_*_to_10.vcf')                     , emit: somatic_indel
     tuple val(meta), path('indel_*_somatic_ncRNA_indels_conf_*_to_10.vcf')               , emit: somatic_ncrna
     tuple val(meta), path('indel_*_germline_functional_indels_conf_*_to_10.vcf')         , emit: germline_functional 
+    tuple val(meta), path('indel_*_somatic_indels_pass.vcf')                             , emit: somatic_pass
     path  "versions.yml"                                                                 , emit: versions
 
     when:
@@ -32,6 +33,12 @@ process INDEL_EXTRACTION {
         --ncout=indel_${prefix}_somatic_ncRNA_indels_conf_${params.min_confidence_score}_to_10.vcf \\
         --germlineout=indel_${prefix}_germline_functional_indels_conf_${params.min_confidence_score}_to_10.vcf \\
         --minconf=${params.min_confidence_score} \\
+        --passout=indel_${prefix}_somatic_indels_pass.vcf \\
+        --minalt=${params.support_min_alt} \\
+        --minvaf=${params.support_min_vaf} \\
+        --rescueconf=${params.rescue_min_confidence} \\
+        --rescuealt=${params.rescue_min_alt} \\
+        --rescuevaf=${params.rescue_min_vaf} \\
         $args
         
     cat indel_${prefix}_somatic_functional_indels_conf_${params.min_confidence_score}_to_10.vcf | \\

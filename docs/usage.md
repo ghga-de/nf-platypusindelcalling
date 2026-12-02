@@ -116,6 +116,12 @@ Filtering is only applied into the samples without control!
 **2. Indel Extraction Options:**
 
 - --min_confidence_score: integer
+- Support filter, written to the additional output `indel_<id>_somatic_indels_pass.vcf` (the `conf_<min_confidence_score>_to_10` files are not changed). A somatic indel is kept if
+
+  - (A) confidence >= min_confidence_score, tumour alt reads (FORMAT/NV) >= --support_min_alt (8) and tumour VAF (NV/NR) >= --support_min_vaf (0.1), or
+  - (B) confidence from --rescue_min_confidence (4) to min_confidence_score - 1, tumour alt reads >= --rescue_min_alt (15) and tumour VAF >= --rescue_min_vaf (0.2).
+
+  (A) removes low-support calls; (B) rescues well-supported indels, mostly in homopolymers, whose confidence was lowered by Platypus filters such as badReads or QD. Calls in the `_pass` file have FILTER=PASS; a Platypus filter is moved to INFO/PLATYPUS_FILTER. Thresholds come from the GIAB HG008 benchmark (one sample) and are under test.
 
 **3. Visualize Options:**
 

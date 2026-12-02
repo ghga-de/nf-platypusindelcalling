@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Added`
 
+- Additional output `indel_<id>_somatic_indels_pass.vcf` (and its standardised VCF): somatic indels kept by a support filter, (A) confidence >= `min_confidence_score`, tumour alt reads >= 8 and tumour VAF >= 0.1, or (B) confidence 4 to `min_confidence_score` - 1, tumour alt reads >= 15 and tumour VAF >= 0.2; calls have FILTER=PASS and a Platypus filter moves to INFO/`PLATYPUS_FILTER`. Thresholds are parameters (`support_min_alt`, `support_min_vaf`, `rescue_min_confidence`, `rescue_min_alt`, `rescue_min_vaf`). The `conf_*_to_10` outputs are unchanged
 - nf-test pipeline test (`tests/main.nf.test`) on the test BAMs (`test`: tumor + control, `test2`: tumor only) with output checks and a snapshot of the raw Platypus calls, created on the DKFZ cluster (ANNOVAR) and compared on GitHub Actions (VEP, `--ci`); CI runs it instead of a plain `nextflow run` [#62](https://github.com/ghga-de/nf-platypusindelcalling/issues/62)
 - MultiQC report shows the indel QC values (`<sample>.indel.json`) as a table and bcftools stats per sample of the raw Platypus calls and of the final somatic indels (standardised VCF); the bcftools stats files are named after the VCF files and are now in `<sample>/bcftools_stats/` (was `<sample>/<sample>.bcftools_stats.txt`) [#63](https://github.com/ghga-de/nf-platypusindelcalling/issues/63)
 
