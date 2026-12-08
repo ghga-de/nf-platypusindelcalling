@@ -70,6 +70,25 @@ annotate_variation.pl -downdb wgEncodeGencodeBasicV19 humandb/ -build hg19
 - --cytobandcol : "CYTOBAND_COL"
 - --geneannocols : '"ANNOVAR_FUNCTION,GENE,EXONIC_CLASSIFICATION,ANNOVAR_TRANSCRIPTS"'
 
+**2b. Annotation tool and VEP Options:**
+
+- --annotation_tool : `vep`, `annovar` or both `annovar,vep`
+
+As in the Roddy IndelCallingWorkflow, VEP (110.1, `ensembl-vep` biocontainer) annotates the raw Platypus VCF first (`CSQ` in the INFO column); the other annotations are added to that VCF and ANNOVAR runs afterwards if it is selected. The confidence annotation summarises the VEP annotation in the `VEP_TRANSCRIPTS` column:
+
+`GENE@consequence(transcript:gene_part:hgvsc:hgvsp:canonical:biotype:impact:spliceAI:cadd_phred~...)`
+
+`HIGH`/`MODERATE` impact is written as `HM_IMP`. A variant counts as functional if ANNOVAR calls it exonic/splicing or VEP_TRANSCRIPTS has `HM_IMP`, so with VEP only, the functional indels come from VEP.
+
+- --vep_cache : VEP cache directory, the one that contains `homo_sapiens/110_GRCh38` (offline mode, see `conf/modules.config`); or --download_cache to download it (only used when --vep_cache is not given)
+- --vep_cache_version : e.g. 110
+- --vep_genome : GRCh38 or GRCh37
+
+The SpliceAI and CADD plugins are optional; the spliceAI and cadd_phred parts of VEP_TRANSCRIPTS stay empty without them. The plugin modules are in the VEP container (official Ensembl image `ensemblorg/ensembl-vep:release_110.1`, [VEP_plugins](https://github.com/Ensembl/VEP_plugins) release/110 in `/plugins`); only the score files are needed:
+
+- --vep_spliceai_snv, --vep_spliceai_indel : SpliceAI score files (`vcf.gz`, `.tbi` next to them), both or none
+- --vep_cadd_indel : CADD indel score file (`tsv.gz`, `.tbi` next to it)
+
 **3. Indel Reability Options:**
 
 - --repeat_masker : UCSC Repeat Masker file (bed.gz). Column Name added: REPEAT_MASKER

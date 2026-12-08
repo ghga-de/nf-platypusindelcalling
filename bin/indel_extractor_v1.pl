@@ -81,6 +81,7 @@ while($i < @head)
 	if($head[$i] eq "CLASSIFICATION"){$col{"CLASSIFICATION"} = $i; print "CLASSIFICATION in column ", $i+1,"\n";}
 	if($head[$i] eq "CONFIDENCE"){$col{"CONFIDENCE"} = $i; print "CONFIDENCE in column ", $i+1,"\n";}
 	if($head[$i] eq "REGION_CONFIDENCE"){$col{"REGION_CONFIDENCE"} = $i; print "REGION_CONFIDENCE in column ", $i+1,"\n";}
+	if($head[$i] eq "VEP_TRANSCRIPTS"){$col{"VEP_TRANSCRIPTS"} = $i; print "VEP_TRANSCRIPTS in column ", $i+1,"\n";}
 	$i++;
 }
 
@@ -101,14 +102,19 @@ while(<IN>)
 	chomp;
 	next if($_ =~ /^#/);
 	my @line = split("\t", $_);
-	if (defined $germlineout && $line[$col{"REGION_CONFIDENCE"}] >= $minconf && ($line[$col{"CLASSIFICATION"}] eq "germline" || $line[$col{"CLASSIFICATION"}] eq "SNP_support_germline") && ($line[$col{"ANNOVAR_FUNCTION"}] eq "exonic" || $line[$col{"ANNOVAR_FUNCTION"}] =~ /splicing/) && $line[$col{"ANNOVAR_FUNCTION"}] !~ /ncRNA_exonic/)
+	# functional by ANNOVAR (exonic/splicing) or by VEP (a transcript with HIGH/MODERATE impact, ":HM_IMP"
+	# in VEP_TRANSCRIPTS from parse_VEP_annotations.py), as in the Roddy IndelCallingWorkflow.
+	# Either annotation can be missing (annotation_tool "annovar", "vep" or both): it then counts as empty.
+	my $annovar = defined $col{"ANNOVAR_FUNCTION"} ? $line[$col{"ANNOVAR_FUNCTION"}] : "";
+	my $vep = defined $col{"VEP_TRANSCRIPTS"} ? $line[$col{"VEP_TRANSCRIPTS"}] : "";
+	if (defined $germlineout && $line[$col{"REGION_CONFIDENCE"}] >= $minconf && ($line[$col{"CLASSIFICATION"}] eq "germline" || $line[$col{"CLASSIFICATION"}] eq "SNP_support_germline") && ($annovar eq "exonic" || $annovar =~ /splicing/ || $vep =~ /:HM_IMP/) && $annovar !~ /ncRNA_exonic/)
 	{
 		print GER $_, "\n";
 	}
 	next if($line[$col{"CONFIDENCE"}] < $minconf);
 	if($line[$col{"CLASSIFICATION"}] eq "somatic"){print SOM $_, "\n";}
-	if($line[$col{"CLASSIFICATION"}] eq "somatic" && $line[$col{"ANNOVAR_FUNCTION"}] !~ /ncRNA/ && ($line[$col{"ANNOVAR_FUNCTION"}] =~ /exonic/ || $line[$col{"ANNOVAR_FUNCTION"}] =~ /splicing/)){print COD $_, "\n";}
-	if($line[$col{"CLASSIFICATION"}] eq "somatic" && ($line[$col{"ANNOVAR_FUNCTION"}] =~ /ncRNA_exonic/ || $line[$col{"ANNOVAR_FUNCTION"}] =~ /ncRNA_splicing/)){print NCO $_, "\n";}
+	if($line[$col{"CLASSIFICATION"}] eq "somatic" && $annovar !~ /ncRNA/ && ($annovar =~ /exonic/ || $annovar =~ /splicing/ || $vep =~ /:HM_IMP/)){print COD $_, "\n";}
+	if($line[$col{"CLASSIFICATION"}] eq "somatic" && ($annovar =~ /ncRNA_exonic/ || $annovar =~ /ncRNA_splicing/)){print NCO $_, "\n";}
 }
 die "Error reading $infile: $!\n" if (\*IN)->error;  # issue #43
 
