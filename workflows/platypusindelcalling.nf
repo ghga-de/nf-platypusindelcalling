@@ -100,18 +100,23 @@ annodb              = params.annovar_path         ? Channel.fromPath(params.anno
 // VEP cache
 vep_cache_db        = params.vep_cache            ? Channel.fromPath(params.vep_cache, checkIfExists: true).collect()         : []
 // VEP plugin score files (optional); the plugin modules are in the VEP container (/plugins)
-vep_spliceai_snv    = params.vep_spliceai_snv     ? Channel.fromPath([params.vep_spliceai_snv, params.vep_spliceai_snv + '.tbi'], checkIfExists: true).collect()
-                                                  : Channel.value([[],[]])
-vep_spliceai_indel  = params.vep_spliceai_indel   ? Channel.fromPath([params.vep_spliceai_indel, params.vep_spliceai_indel + '.tbi'], checkIfExists: true).collect()
-                                                  : Channel.value([[],[]])
-vep_cadd_indel      = params.vep_cadd_indel       ? Channel.fromPath([params.vep_cadd_indel, params.vep_cadd_indel + '.tbi'], checkIfExists: true).collect()
-                                                  : Channel.value([[],[]])
+['vep_spliceai_snv', 'vep_spliceai_indel', 'vep_cadd_indel'].each { p ->
+    if (params[p] == true) {
+        error("--${p} needs a file path; to switch it off use --${p} false")
+    }
+}
 if (params.runIndelAnnotation && !(params.annotation_tool ==~ /^(annovar|vep)(,(annovar|vep))?$/)) {
     error("--annotation_tool must be vep, annovar or annovar,vep (given: ${params.annotation_tool})")
 }
 if ((params.vep_spliceai_snv && !params.vep_spliceai_indel) || (!params.vep_spliceai_snv && params.vep_spliceai_indel)) {
     error("SpliceAI needs both --vep_spliceai_snv and --vep_spliceai_indel")
 }
+vep_spliceai_snv    = params.vep_spliceai_snv     ? Channel.fromPath([params.vep_spliceai_snv, params.vep_spliceai_snv + '.tbi'], checkIfExists: true).collect()
+                                                  : Channel.value([[],[]])
+vep_spliceai_indel  = params.vep_spliceai_indel   ? Channel.fromPath([params.vep_spliceai_indel, params.vep_spliceai_indel + '.tbi'], checkIfExists: true).collect()
+                                                  : Channel.value([[],[]])
+vep_cadd_indel      = params.vep_cadd_indel       ? Channel.fromPath([params.vep_cadd_indel, params.vep_cadd_indel + '.tbi'], checkIfExists: true).collect()
+                                                  : Channel.value([[],[]])
 
 // Realiability files
 repeatmasker        = params.repeat_masker        ? Channel.fromPath([params.repeat_masker, params.repeat_masker + '.tbi'], checkIfExists: true).collect()
