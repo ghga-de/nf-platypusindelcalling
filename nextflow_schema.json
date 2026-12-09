@@ -211,6 +211,13 @@
           "fa_icon": "fas fa-annovar",
           "description": "Column names seperated with ',' for annovar "
         },
+        "annotation_tool": {
+          "type": "string",
+          "default": "vep",
+          "pattern": "^(annovar|vep)(,(annovar|vep))?$",
+          "fa_icon": "fas fa-tools",
+          "description": "Functional annotation tool: vep, annovar or both (annovar,vep)"
+        },
         "annovar_path": {
           "type": "string",
           "format": "file-path",
@@ -221,9 +228,9 @@
       }
     },
     "vep_params": {
-      "title": "Annovar options",
+      "title": "VEP options",
       "type": "object",
-      "description": "Options for Annovar",
+      "description": "Options for VEP",
       "default": "",
       "properties": {
         "vep_cache_version": {
@@ -244,6 +251,24 @@
           "default": "null",
           "fa_icon": "fas fa-vep",
           "description": "File path to the VEP cache"
+        },
+        "vep_spliceai_snv": {
+          "type": "string",
+          "format": "file-path",
+          "fa_icon": "fas fa-file",
+          "description": "SpliceAI snv score file (vcf.gz, .tbi next to it). Optional, needs vep_spliceai_indel."
+        },
+        "vep_spliceai_indel": {
+          "type": "string",
+          "format": "file-path",
+          "fa_icon": "fas fa-file",
+          "description": "SpliceAI indel score file (vcf.gz, .tbi next to it). Optional, needs vep_spliceai_snv."
+        },
+        "vep_cadd_indel": {
+          "type": "string",
+          "format": "file-path",
+          "fa_icon": "fas fa-file",
+          "description": "CADD indel score file (tsv.gz, .tbi next to it). Optional."
         },
         "download_cache": {
           "type": "boolean",
