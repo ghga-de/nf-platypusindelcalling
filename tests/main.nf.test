@@ -1,0 +1,39 @@
+nextflow_pipeline {
+
+    name "Pipeline test with the test BAMs (tests/testdata/)"
+    script "../main.nf"
+    tag "pipeline"
+
+    // One test, one snapshot, two environments:
+    //   DKFZ cluster (ANNOVAR):  nf-test test --profile dkfz_cluster_hg38,singularity --update-snapshot
+    //                            creates the snapshot; check and commit tests/main.nf.test.snap
+    //   GitHub Actions (VEP):    nf-test test --profile test,docker --ci
+    //                            compares with the committed snapshot (--ci: never writes one)
+    // Both runs use the same BAMs, reference and settings below; only the annotation tool and
+    // databases differ. The snapshot holds what does not depend on the annotation (published
+    // files and raw Platypus calls); annotation-dependent outputs are checked in checkOutputs().
+
+    test("test BAMs") {
+        when {
+            params {
+                input                  = TestOutputs.samplesheet(outputDir, baseDir)
+                outdir                 = "${outputDir}/results"
+                // same reference in both environments: iGenomes GRCh38 (public S3)
+                fasta                  = "s3://ngi-igenomes/igenomes/Homo_sapiens/GATK/GRCh38/Sequence/WholeGenomeFasta/Homo_sapiens_assembly38.fasta"
+                fasta_fai              = "s3://ngi-igenomes/igenomes/Homo_sapiens/GATK/GRCh38/Sequence/WholeGenomeFasta/Homo_sapiens_assembly38.fasta.fai"
+                // same settings in both environments (the test profile has min_confidence_score = 0)
+                min_confidence_score   = 8
+                runIndelAnnotation     = true
+                runIndelDeepAnnotation = true
+                runIndelVCFFilter      = true
+                runTinda               = true
+                standard_vcf           = true
+            }
+        }
+        then {
+            assert workflow.success
+            TestOutputs.checkOutputs(outputDir)
+            assert snapshot(TestOutputs.stableOutputs(outputDir)).match()
+        }
+    }
+}

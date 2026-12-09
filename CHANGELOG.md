@@ -3,6 +3,27 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v2.0.6dev
+
+### `Added`
+
+- nf-test pipeline test (`tests/main.nf.test`) on the test BAMs (`test`: tumor + control, `test2`: tumor only) with output checks and a snapshot of the raw Platypus calls, created on the DKFZ cluster (ANNOVAR) and compared on GitHub Actions (VEP, `--ci`); CI runs it instead of a plain `nextflow run` [#62](https://github.com/ghga-de/nf-platypusindelcalling/issues/62)
+- MultiQC report shows the indel QC values (`<sample>.indel.json`) as a table and bcftools stats per sample of the raw Platypus calls and of the final somatic indels (standardised VCF); the bcftools stats files are named after the VCF files and are now in `<sample>/bcftools_stats/` (was `<sample>/<sample>.bcftools_stats.txt`) [#63](https://github.com/ghga-de/nf-platypusindelcalling/issues/63)
+
+- VEP annotation as in the Roddy IndelCallingWorkflow: VEP 110.1 (official Ensembl image `ensemblorg/ensembl-vep:release_110.1`, which has the plugins) annotates the raw VCF before the other annotations, `--annotation_tool annovar,vep` runs both, the confidence annotation adds the `VEP_TRANSCRIPTS` column (`parse_VEP_annotations.py`) and the functional indels also use VEP `HIGH`/`MODERATE` impact; SpliceAI and CADD plugins are optional (`--vep_spliceai_snv`, `--vep_spliceai_indel`, `--vep_cadd_indel`); DKFZ profiles: VEP cache `/omics/odcf/reference_data/by-tool/vep`, hg37 runs ANNOVAR and VEP with the Roddy SpliceAI/CADD files (hg38: VEP without plugins); the standardised VCF has `VEPTR` and keeps `CSQ` with the Format of the VEP run (values with `=` were dropped, `=` is now written as `%3D`) [#69](https://github.com/ghga-de/nf-platypusindelcalling/issues/69)
+
+### `Fixed`
+
+- Whitespace in INFO values of the standardised VCF is replaced with `_` (e.g. `EXONICCL=frameshift_deletion`, `nonsynonymous_SNV`), so GATK/htsjdk can read it [#56](https://github.com/ghga-de/nf-platypusindelcalling/issues/56)
+- Region annotations are kept in the standardised VCF: `MAPABILITY` (`MAP`), `REPEAT_MASKER` (`RMSK`), `DAC_BLACKLIST` (`DACBL`), `DUKE_EXCLUDED` (`DUKE`), `HISEQDEPTH` (`HSDEPTH`), `REGION_CONFIDENCE` (`REGCONF`) [#58](https://github.com/ghga-de/nf-platypusindelcalling/issues/58)
+- `check_variants_size.sh` (VISUALIZE): the temp directory is created in the task work directory (the container's `TMPDIR` can be read-only on the cluster), and the "No functional variants" warning is written to the output file instead of stdout [#57](https://github.com/ghga-de/nf-platypusindelcalling/issues/57)
+- MultiQC input: the TiNDA (`SAMPLE_SWAP`) log replaced the collected logs with the software versions (`ch_logs = ch_versions.mix(...)`) [#63](https://github.com/ghga-de/nf-platypusindelcalling/issues/63)
+
+### `Changed`
+
+- CI: editorconfig-checker v3.0.3 is installed from its release page instead of npm, which downloaded it through the GitHub API and failed when the rate limit was reached
+- Test inputs moved from `testdata/` to `tests/testdata/`; the default input of `dkfz_cluster_hg38`, `test_igenomes_38` and `test_refgenie_38` no longer has the file name twice (`samplesheet_test_38.csv/samplesheet_test_38.csv`) [#63](https://github.com/ghga-de/nf-platypusindelcalling/issues/63)
+
 ## v2.0.5
 
 ### `Fixed`

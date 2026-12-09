@@ -19,6 +19,8 @@ process CONFIDENCE_ANNOTATION {
     script:
     def prefix     = task.ext.prefix ?: "${meta.id}"
     def samples    = meta.iscontrol == 1 ? "--controlColName=$controlname --tumorColName=$tumorname" : "--nocontrol --tumorColName=$tumorname"
+    // VEP annotations (CSQ) are summarised into the VEP_TRANSCRIPTS column
+    def parse_vep  = params.annotation_tool.contains("vep") ? "| parse_VEP_annotations.py" : ""
     def ref_spec = ( params.genome ? (params.genome == 'hg38' || params.genome == 'GRCh38') : params.fasta.contains('38')) ? "--refgenome GRCh38 ftp://ftp.sanger.ac.uk/pub/cancer/dockstore/human/GRCh38_hla_decoy_ebv/core_ref_GRCh38_hla_decoy_ebv.tar.gz" : ""
 
     """
@@ -30,6 +32,7 @@ process CONFIDENCE_ANNOTATION {
         --localControl_WGS_maxMAF=${params.crit_localcontrol_maxmaf} \\
         --localControl_WES_maxMAF=${params.crit_localcontrol_maxmaf} \\
         --1000genome_maxMAF=${params.crit_1kgenomes_maxmaf} \\
+        $parse_vep \\
         | tee indel_${prefix}.confidence.vcf \\
         | cut -f 1-11 > indel_${prefix}.temp.vcf
 

@@ -162,15 +162,18 @@ def main(args):
                   '##FORMAT=<ID=GL,Number=.,Type=Float,Description="Genotype log10-likelihoods for AA,AB and BB genotypes, where A = ref and B = variant. Only applicable for bi-allelic sites">\n' \
                   '##FORMAT=<ID=NV,Number=.,Type=Integer,Description="Number of reads containing variant in this sample">\n' \
                   '##SAMPLE=<ID=CONTROL,SampleName=control_' + args.pid + ',Individual=' + args.pid + ',Description="Control">\n' \
-                  '##SAMPLE=<ID=TUMOR,SampleName=tumor_' + args.pid + ',Individual=' + args.pid + ',Description="Tumor">\n' \
-                  '#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\t'
-        if not args.no_control:
-            header += "CONTROL\t"
-        header += "TUMOR\t"
+                  '##SAMPLE=<ID=TUMOR,SampleName=tumor_' + args.pid + ',Individual=' + args.pid + ',Description="Tumor">\n'
         sys.stdout.write(header)
+
+    # The #CHROM line is written when the input header is read, after the VEP CSQ header line
+    # (if the input was annotated with VEP): parse_VEP_annotations.py needs that line (as in Roddy)
+    base_header = '#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\t'
+    vep_header = ""
 
     for line in args.infile:
         if line[:2] == "##":
+            if line[:14] == "##INFO=<ID=CSQ":
+                vep_header = line
             continue
 
         if line[0] == "#":
@@ -213,10 +216,11 @@ def main(args):
             if args.no_makehead:
                 header_str = "#" + '\t'.join(headers)
             else:
+                sys.stdout.write(vep_header)
                 if args.no_control:
-                    header_str = '\t'.join(headers[10:])
+                    header_str = base_header + 'TUMOR\t' + '\t'.join(headers[10:])
                 else:
-                    header_str = '\t'.join(headers[11:])
+                    header_str = base_header + 'CONTROL\tTUMOR\t' + '\t'.join(headers[11:])
             sys.stdout.write(header_str + '\n')
 
             continue

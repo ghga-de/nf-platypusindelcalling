@@ -44,6 +44,24 @@ class WorkflowPlatypusindelcalling {
     }
 
     //
+    // Indel QC values (<sample>.indel.json from INDEL_JSON) as a MultiQC custom content table (indel_qc_mqc.tsv)
+    //
+    private static final List QC_KEYS = ['numIndels', 'numIns', 'numDels', 'numSize1_3', 'numSize4_10', 'numSize11plus', 'percentIns']
+
+    public static String qcValuesHeader() {
+        return "# id: 'indel_qc'\n" +
+            "# section_name: 'Indel QC values'\n" +
+            "# description: 'Somatic high-confidence indels per sample, as in the indel.json files (NA: not available)'\n" +
+            "# plot_type: 'table'\n" +
+            "Sample\tIndels\tInsertions\tDeletions\tSize 1-3\tSize 4-10\tSize 11+\tInsertions (%)"
+    }
+
+    public static String qcValuesRow(String sample, json) {
+        def values = new groovy.json.JsonSlurper().parse(json.toFile())?.all ?: [:]
+        return ([sample] + QC_KEYS.collect { key -> values[key] == null ? 'NA' : values[key].toString() }).join('\t')
+    }
+
+    //
     // Exit pipeline if incorrect --genome key provided
     //
     private static void genomeExistsError(params, log) {

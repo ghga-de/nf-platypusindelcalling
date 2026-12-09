@@ -59,5 +59,6 @@ workflow INDEL_CALLING {
     emit:
     vcf_ch
     log_ch
+    stats = BCFTOOLS_STATS.out.stats   // channel: [val(meta), bcftools_stats.txt] of the raw Platypus VCF
     versions
 }

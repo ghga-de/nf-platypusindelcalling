@@ -19,8 +19,9 @@ bin/vcfparser.pyc
 node_modules/*
 conf/aml_*
 conf/test_vep.config
-indel_*
+/indel_*
 bin/vcfparser.pyc
 singularity/*
-results_vep/
+results_*/
 assets/samplesheet_v*
+*.patch
